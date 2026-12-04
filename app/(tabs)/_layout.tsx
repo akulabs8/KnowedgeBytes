@@ -49,6 +49,25 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
+        name="reels"
+        options={{
+          title: 'Reels',
+          tabBarIcon: ({ color }) => <FontAwesome name="play-circle" size={20} color={color} />,
+          // Video feed: dark tab bar so it doesn't glare under the reel.
+          tabBarActiveTintColor: COLORS.white,
+          tabBarStyle: {
+            backgroundColor: '#05070B',
+            borderTopWidth: 0,
+            elevation: 0,
+            shadowOpacity: 0,
+            height: Platform.OS === 'android' ? 80 : 100,
+            paddingBottom: Platform.OS === 'android' ? 20 : 34,
+            paddingTop: 10,
+          },
+        }}
+      />
+
+      <Tabs.Screen
         name="explore"
         options={{
           title: 'Library',
