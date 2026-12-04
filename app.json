@@ -13,10 +13,13 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+       "foregroundImage": "./assets/images/icon.png", 
+        "backgroundColor": "#FFFFFF"
+      },
+      "package": "com.yourname.knowledgebytes",
+      "navigationBar": {
+        "visible": "sticky-immersive",
+        "backgroundColor": "#FFFFFF"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
@@ -38,11 +41,18 @@
             "backgroundColor": "#000000"
           }
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "d08f6a44-8eac-419d-84bc-6e966b207ddc"
+      }
     }
   }
 }
