@@ -48,3 +48,20 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Reels tab
+
+A vertical feed of KnowledgeBytes explainer reels (made by the KnowledgeBytes Studio), with a "Where this comes from" sheet that shows the source quote behind every claim.
+
+**One-time Supabase setup:** open the Supabase dashboard → SQL Editor, paste `supabase/reels.sql`, and run it. It creates the `reels` table (read-only for the app's anon key) and a public `reels` storage bucket. Reels are published from the Studio with the service-role key, which never goes in this app.
+
+**Run it:**
+```bash
+npm install
+npx expo start          # press "a" for an Android emulator, or scan the QR code with Expo Go
+```
+`.env` needs `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` (already used by the rest of the app).
+
+**Without Supabase:** set `EXPO_PUBLIC_REELS_FEED_URL` to a `feed.json` in the KnowledgeBytes web-feed format (e.g. served from your laptop on the same Wi-Fi) and the Reels tab reads that instead.
+
+**APK for friends:** `npx eas build -p android --profile preview` gives an installable APK link.

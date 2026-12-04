@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Linking, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoPlayer, VideoView } from 'expo-video';
+import { Image } from 'expo-image';
 import { FontAwesome } from '@expo/vector-icons';
 import { Reel, quoteCount } from '../../lib/reels';
 
@@ -25,6 +26,11 @@ export function ReelItem({ reel, height, active, liked, saved, bottomInset, onTo
   });
   const [progress, setProgress] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
+  // Show the poster frame until the video can play, so a swipe never lands on a black screen.
+  const [ready, setReady] = useState(player.status === 'readyToPlay');
+  useEventListener(player, 'statusChange', ({ status }) => {
+    if (status === 'readyToPlay') setReady(true);
+  });
 
   // Only the page on screen plays; neighbours stay loaded and paused so a swipe starts instantly.
   useEffect(() => {
@@ -62,6 +68,9 @@ export function ReelItem({ reel, height, active, liked, saved, bottomInset, onTo
         surfaceType="textureView"
         allowsPictureInPicture={false}
       />
+      {!ready && reel.posterUrl ? (
+        <Image source={{ uri: reel.posterUrl }} style={[styles.video, { height }]} contentFit="cover" transition={150} />
+      ) : null}
 
       {/* Tap anywhere on the video to pause or resume. */}
       <Pressable style={StyleSheet.absoluteFill} onPress={() => setUserPaused((p) => !p)} accessibilityLabel={userPaused ? 'Play' : 'Pause'}>
