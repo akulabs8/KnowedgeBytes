@@ -6,8 +6,11 @@ import { supabase } from '../supabaseConfig';
 
 export type ReelScene = { start: number; end: number; narration: string; quotes: string[] };
 
+export type ReelSeries = { id: string; title: string; part: number; total: number };
+
 export type Reel = {
   id: string;
+  series: ReelSeries | null;
   title: string;
   topic: string | null;
   sourceLabel: string;
@@ -36,6 +39,7 @@ async function fromSupabase(): Promise<Reel[]> {
   if (error) throw new Error(error.message);
   return (data ?? []).map((r: any) => ({
     id: r.id,
+    series: r.series_id ? { id: r.series_id, title: r.series_title, part: r.series_part, total: r.series_total } : null,
     title: r.title,
     topic: r.topic,
     sourceLabel: r.source_label,
@@ -59,6 +63,7 @@ async function fromFeedUrl(url: string): Promise<Reel[]> {
   const json = await res.json();
   return (json.reels ?? []).map((r: any) => ({
     id: r.id,
+    series: r.series ?? null,
     title: r.title,
     topic: r.topic ?? null,
     sourceLabel: r.source?.label ?? '',
@@ -73,7 +78,26 @@ async function fromFeedUrl(url: string): Promise<Reel[]> {
   }));
 }
 
-export const fetchReels = () => (FEED_URL ? fromFeedUrl(FEED_URL) : fromSupabase());
+/**
+ * Keeps each series together and in part order, at the spot where its newest part
+ * would appear, so swiping down after Part 1 lands on Part 2.
+ */
+export function groupSeries(list: Reel[]): Reel[] {
+  const out: Reel[] = [];
+  const placed = new Set<string>();
+  for (const r of list) {
+    if (!r.series) {
+      out.push(r);
+      continue;
+    }
+    if (placed.has(r.series.id)) continue;
+    placed.add(r.series.id);
+    out.push(...list.filter((x) => x.series?.id === r.series!.id).sort((a, b) => a.series!.part - b.series!.part));
+  }
+  return out;
+}
+
+export const fetchReels = async () => groupSeries(await (FEED_URL ? fromFeedUrl(FEED_URL) : fromSupabase()));
 
 export const quoteCount = (r: Reel) => r.scenes.reduce((n, s) => n + (s.quotes?.length ?? 0), 0);
 

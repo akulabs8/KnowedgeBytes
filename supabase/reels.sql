@@ -19,6 +19,12 @@ create table if not exists public.reels (
   created_at      timestamptz not null default now()
 );
 
+-- 1b. Series (Part 1/3 ...). Added later; safe on an existing table.
+alter table public.reels add column if not exists series_id text;
+alter table public.reels add column if not exists series_title text;
+alter table public.reels add column if not exists series_part int;
+alter table public.reels add column if not exists series_total int;
+
 -- 2. The app (anon key) may only READ published reels. Writes come from the Studio,
 --    which uses the service_role key kept in a local .env and bypasses RLS.
 alter table public.reels enable row level security;

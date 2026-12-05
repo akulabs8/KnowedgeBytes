@@ -27,6 +27,7 @@ export default function ReelsScreen() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [time, setTime] = useState(0);
   const player = useRef<VideoPlayer | null>(null);
+  const list = useRef<FlatList<Reel>>(null);
 
   const load = useCallback(async () => {
     try {
@@ -95,6 +96,7 @@ export default function ReelsScreen() {
       <StatusBar style="light" />
       {height > 0 ? (
         <FlatList
+          ref={list}
           data={reels}
           keyExtractor={(r) => r.id}
           renderItem={({ item, index }) => (
@@ -109,6 +111,11 @@ export default function ReelsScreen() {
               onOpenSources={() => setSheetOpen(true)}
               onActivePlayer={(p) => (player.current = p)}
               onTime={setTime}
+              onNextPart={
+                item.series && reels[index + 1]?.series?.id === item.series.id
+                  ? () => list.current?.scrollToIndex({ index: index + 1, animated: true })
+                  : undefined
+              }
             />
           )}
           pagingEnabled

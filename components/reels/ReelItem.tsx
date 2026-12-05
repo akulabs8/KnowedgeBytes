@@ -17,9 +17,10 @@ type Props = {
   onOpenSources: () => void;
   onActivePlayer: (player: VideoPlayer) => void;
   onTime: (sec: number) => void;
+  onNextPart?: () => void; // set when the next part of this reel's series is in the feed
 };
 
-export function ReelItem({ reel, height, active, liked, saved, bottomInset, onToggle, onOpenSources, onActivePlayer, onTime }: Props) {
+export function ReelItem({ reel, height, active, liked, saved, bottomInset, onToggle, onOpenSources, onActivePlayer, onTime, onNextPart }: Props) {
   const player = useVideoPlayer(reel.videoUrl, (p) => {
     p.loop = true;
     p.timeUpdateEventInterval = 0.25;
@@ -86,7 +87,18 @@ export function ReelItem({ reel, height, active, liked, saved, bottomInset, onTo
       <View pointerEvents="none" style={styles.shade} />
 
       <View style={[styles.meta, { bottom: 18 + bottomInset }]}>
-        {reel.topic ? (
+        {reel.series ? (
+          <View style={styles.seriesRow}>
+            <View style={[styles.partChip, { backgroundColor: reel.accent }]}>
+              <Text style={styles.partText}>
+                PART {reel.series.part}/{reel.series.total}
+              </Text>
+            </View>
+            <Text style={styles.seriesTitle} numberOfLines={1}>
+              {reel.series.title}
+            </Text>
+          </View>
+        ) : reel.topic ? (
           <View style={[styles.topic, { backgroundColor: reel.accent + '33' }]}>
             <Text style={[styles.topicText, { color: reel.accent }]}>{reel.topic}</Text>
           </View>
@@ -108,6 +120,7 @@ export function ReelItem({ reel, height, active, liked, saved, bottomInset, onTo
         <RailButton icon={saved ? 'bookmark' : 'bookmark-o'} label={saved ? 'Saved' : 'Save'} color={saved ? reel.accent : '#fff'} onPress={() => onToggle('saved')} />
         <RailButton icon="book" label={`${quoteCount(reel)} quotes`} onPress={onOpenSources} />
         <RailButton icon="share" label="Share" onPress={share} />
+        {onNextPart ? <RailButton icon="forward" label="Next part" color={reel.accent} onPress={onNextPart} /> : null}
       </View>
 
       <View style={[styles.bar, { bottom: bottomInset }]}>
@@ -144,5 +157,9 @@ const styles = StyleSheet.create({
   rbText: { fontFamily: 'Inter_600SemiBold', fontSize: 11, color: '#fff', textShadowColor: '#000', textShadowRadius: 3 },
   pausedWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   pausedBadge: { width: 78, height: 78, borderRadius: 39, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
+  seriesRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  partChip: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999 },
+  partText: { fontFamily: 'Inter_600SemiBold', fontSize: 11, color: '#05070B', letterSpacing: 0.5 },
+  seriesTitle: { fontFamily: 'Inter_600SemiBold', fontSize: 13, color: '#E6EDF7', flexShrink: 1 },
   bar: { position: 'absolute', left: 0, right: 0, height: 3, backgroundColor: 'rgba(255,255,255,0.15)' },
 });
